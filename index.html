@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zinfty AI — 올인원 멀티 LLM BYOK 스튜디오</title>
+<link rel="icon" href="./logo.png">
+<style>
+  :root {
+    --bg-main: #ffffff;
+    --bg-sidebar: #f8fafc;
+    --bg-subtle: #f1f5f9;
+    --bg-hover: #e2e8f0;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #e11d48;
+    --success: #059669;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.95);
+    --shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(226, 232, 240, 0.95);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.65); }
+
+  /* Brand Logos (Local Files: chatgpt.png, claude.png, gemini.png) */
+  .brand-logo {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    flex-shrink: 0;
+  }
+  .brand-logo.sm { width: 15px; height: 15px; }
+  .brand-logo.lg { width: 26px; height: 26px; }
+
+  .brand-logo-openai {
+    background-image: url("./chatgpt.png");
+  }
+
+  .brand-logo-claude {
+    background-image: url("./claude.png");
+  }
+
+  .brand-logo-gemini {
+    background-image: url("./gemini.png");
+  }
+
+  /* Zinfty AI Official Z-Infinity Circuit Emblem */
+  .zinfty-brand-bar {
+    padding: 14px 14px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .zinfty-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .zinfty-emblem-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #0b1324;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .zinfty-emblem-box img,
+  .hero-zinfty-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .zinfty-brand-name {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(115deg, #0284c7 0%, #2563eb 52%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .zinfty-brand-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .hero-zinfty-showcase {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .hero-zinfty-card {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: #0a1120;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.32);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Layout Shell */
+  .app-shell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-main);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.25);
+    backdrop-filter: blur(2px);
+    z-index: 30;
+    display: none;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 274px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    z-index: 40;
+    transition: transform 0.22s ease;
+  }
+  @media (max-width: 1023px) {
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+  }
+
+  .sidebar-top {
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-new-chat {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+  .btn-new-chat:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .kbd-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .sidebar-search {
+    padding: 0 14px 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    outline: none;
+  }
+  .sidebar-search input:focus { border-color: var(--accent); }
+
+  .session-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .session-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .session-item:hover { background: rgba(226, 232, 240, 0.55); }
+  .session-item.active {
+    background: #ffffff;
+    color: var(--text-primary);
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+  .session-title {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-del {
+    opacity: 0;
+    padding: 3px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .session-item:hover .session-del { opacity: 1; }
+  .session-del:hover { background: #ffe4e6; color: var(--danger); }
+
+  .sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border-color);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .link-btn {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .key-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .key-status-pill {
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-sidebar);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .key-status-pill.connected {
+    background: #ffffff;
+    border-color: #6ee7b7;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+  }
+  .key-status-pill.connected .status-dot { background: #10b981; }
+
+  .btn-sidebar-settings {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .btn-sidebar-settings:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+  /* Center Workspace */
+  .main-workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    position: relative;
+  }
+
+  .top-header {
+    height: 58px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .header-left, .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .btn-mobile-menu {
+    display: none;
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .btn-mobile-menu:hover { background: var(--bg-subtle); }
+  @media (max-width: 1023px) { .btn-mobile-menu { display: inline-flex; } }
+
+  /* Model Picker Pill & Dropdown */
+  .model-picker-wrapper { position: relative; }
+  .model-picker-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 13px;
+    border-radius: 16px;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s;
+  }
+  .model-picker-btn:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+  .model-picker-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+  .badge-pill {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge-blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .badge-emerald { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .badge-orange { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+  .badge-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+  .badge-purple { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
+  .badge-slate { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+  @media (max-width: 640px) {
+    .hide-mobile { display: none !important; }
+    .model-picker-title { max-width: 140px; font-size: 12.5px; }
+  }
+
+  .model-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    overflow: hidden;
+    display: none;
+  }
+  .model-dropdown.open { display: block; animation: popIn 0.15s ease-out; }
+
+  .dd-provider-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .dd-tab-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .dd-tab-btn.active {
+    background: #ffffff;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dd-fetch-bar {
+    padding: 8px 10px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-fetch-models {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-fetch-models:hover { background: #dbeafe; }
+
+  .dd-model-list {
+    max-height: 270px;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dd-model-item {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    border: 1px solid transparent;
+  }
+  .dd-model-item:hover { background: var(--bg-sidebar); }
+  .dd-model-item.selected {
+    background: var(--accent-soft);
+    border-color: #bfdbfe;
+  }
+  .dd-model-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .dd-model-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .dd-custom-box {
+    padding: 10px 12px;
+    background: var(--bg-sidebar);
+    border-top: 1px solid var(--border-color);
+  }
+  .dd-custom-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .dd-custom-row {
+    display: flex;
+    gap: 6px;
+  }
+  .dd-custom-row input {
+    flex: 1;
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    outline: none;
+  }
+  .dd-custom-row input:focus { border-color: var(--accent); }
+  .btn-dark-sm {
+    padding: 7px 13px;
+    border-radius: 9px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .btn-dark-sm:hover { background: var(--accent); }
+
+  /* Header Buttons */
+  .btn-header-key {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+  }
+  .btn-header-key.connected {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+  }
+
+  .btn-header-outline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    background: #ffffff;
+    color: var(--text-primary);
+  }
+  .btn-header-outline:hover { background: var(--bg-subtle); }
+
+  /* Chat Area */
+  .chat-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px 16px;
+  }
+  .container-narrow {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* Welcome Hero */
+  .welcome-hero {
+    padding: 14px 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .welcome-hero.hidden { display: none; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    width: fit-content;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  .hero-title {
+    font-size: clamp(24px, 4vw, 33px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin-top: 10px;
+  }
+  .gradient-text {
+    background: linear-gradient(110deg, #2563eb 0%, #4f46e5 55%, #0f172a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-subtitle {
+    margin-top: 8px;
+    font-size: 14.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .brand-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 720px) {
+    .brand-cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .brand-card {
+    padding: 18px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .brand-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .brand-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .brand-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-card h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    margin-bottom: 5px;
+  }
+  .brand-card p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .starter-section-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .starters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .starters-grid { grid-template-columns: 1fr; }
+  }
+  .starter-btn {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .starter-btn:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+  .starter-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+  }
+  .starter-desc {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  /* Messages Feed */
+  .messages-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+  .messages-feed.hidden { display: none; }
+
+  .msg-user-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .msg-user-images {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .msg-user-images img {
+    max-height: 190px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+  }
+  .msg-user-bubble {
+    max-width: 82%;
+    padding: 12px 17px;
+    border-radius: 22px 22px 6px 22px;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: 14.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .msg-ai-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .msg-ai-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .msg-ai-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .msg-ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .msg-ai-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .msg-ai-name {
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .msg-ai-model-id {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .btn-msg-action {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+  }
+  .btn-msg-action:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+
+  /* AI Formatted Body */
+  .ai-prose {
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: #1e293b;
+    word-break: break-word;
+  }
+  .ai-prose p { margin-bottom: 12px; }
+  .ai-prose p:last-child { margin-bottom: 0; }
+  .ai-prose h1, .ai-prose h2, .ai-prose h3 {
+    color: var(--text-primary);
+    font-weight: 800;
+    margin: 18px 0 8px;
+  }
+  .ai-prose h1 { font-size: 1.3em; }
+  .ai-prose h2 { font-size: 1.15em; }
+  .ai-prose h3 { font-size: 1.04em; }
+  .ai-prose ul, .ai-prose ol { margin: 0 0 12px 22px; }
+  .ai-prose li { margin-bottom: 4px; }
+  .ai-prose blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-sidebar);
+    padding: 8px 14px;
+    border-radius: 0 8px 8px 0;
+    color: var(--text-secondary);
+    margin: 10px 0;
+  }
+  .ai-prose code.inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--bg-subtle);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+  }
+  .ai-prose a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  /* Code Block Card */
+  .code-block-card {
+    margin: 14px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    background: #0f172a;
+  }
+  .code-block-header {
+    padding: 8px 14px;
+    background: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+  .code-lang-tag {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .code-block-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-code-canvas {
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(37, 99, 235, 0.35);
+    color: #bfdbfe;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .btn-code-canvas:hover { background: rgba(37, 99, 235, 0.55); }
+  .btn-code-copy {
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: #334155;
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .btn-code-copy:hover { background: #475569; }
+  .code-block-pre {
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #f8fafc;
+    margin: 0;
+  }
+
+  /* Error Diagnostic Box */
+  .error-card {
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+  }
+  .error-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #fecdd3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .streaming-cursor::after {
+    content: "▋";
+    display: inline-block;
+    color: var(--accent);
+    margin-left: 3px;
+    animation: blink 0.85s infinite;
+  }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+  /* Floating Bottom Composer */
+  .composer-area {
+    padding: 8px 20px 18px;
+    background: linear-gradient(to top, #ffffff 80%, rgba(255, 255, 255, 0));
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .missing-key-banner {
+    margin-bottom: 10px;
+    padding: 9px 14px;
+    border-radius: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: #78350f;
+  }
+  .missing-key-banner.hidden { display: none; }
+  .btn-amber {
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: #d97706;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .btn-amber:hover { background: #b45309; }
+
+  .composer-box {
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: var(--shadow-md);
+    padding: 12px 14px 10px;
+    transition: box-shadow 0.2s;
+  }
+  .composer-box:focus-within {
+    box-shadow: 0 10px 32px -4px rgba(37, 99, 235, 0.14), 0 0 0 1.5px rgba(37, 99, 235, 0.65);
+  }
+
+  .attachments-strip {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--bg-subtle);
+  }
+  .attachments-strip.has-items { display: flex; }
+
+  .att-image-thumb {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+  .att-image-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .att-remove-btn {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .att-file-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .prompt-textarea {
+    width: 100%;
+    max-height: 170px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    font-size: 14.5px;
+    line-height: 1.6;
+    padding: 2px 6px;
+  }
+  .prompt-textarea::placeholder { color: var(--text-muted); }
+
+  .composer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid var(--bg-subtle);
+  }
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tool-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    transition: all 0.15s;
+  }
+  .tool-pill:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+
+  .btn-send {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .btn-send:hover { background: var(--accent); }
+  .btn-send.streaming { background: var(--danger); }
+
+  .composer-hint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px 0;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Right Split Live Canvas Drawer */
+  .canvas-drawer {
+    width: 46%;
+    border-left: 1px solid var(--border-color);
+    background: var(--bg-sidebar);
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .canvas-drawer.open { display: flex; }
+  @media (max-width: 1023px) {
+    .canvas-drawer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+    }
+  }
+  .canvas-header {
+    height: 58px;
+    padding: 0 16px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .canvas-body {
+    flex: 1;
+    position: relative;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .canvas-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #ffffff;
+  }
+  .canvas-code-pre {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 16px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.38);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: popIn 0.16s ease-out;
+  }
+  .modal-card.narrow { max-width: 500px; }
+
+  .modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .modal-header p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .modal-brand-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 10px 22px 0;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    gap: 8px;
+  }
+  .modal-tab {
+    padding-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+  }
+  .modal-tab.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--text-primary);
+  }
+
+  .modal-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .guide-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-console-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn-console-link:hover { background: var(--accent-hover); }
+
+  .guide-steps-box {
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .guide-step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .guide-tip-box {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .modal-footer-key {
+    padding: 16px 22px;
+    background: var(--bg-sidebar);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .key-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .key-input-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .key-input-wrap input {
+    width: 100%;
+    padding: 10px 38px 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    outline: none;
+  }
+  .key-input-wrap input:focus { border-color: var(--accent); }
+  .btn-toggle-eye {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .btn-outline {
+    padding: 9px 13px;
+    border-radius: 11px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .btn-outline:hover { background: var(--bg-subtle); }
+  .btn-danger-outline {
+    padding: 9px 13px;
+    border-radius: 11px;
+    background: #ffffff;
+    border: 1px solid #fecdd3;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--danger);
+  }
+  .btn-danger-outline:hover { background: #fff1f2; }
+  .btn-primary {
+    padding: 9px 16px;
+    border-radius: 11px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: var(--accent); }
+
+  .settings-textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sidebar);
+    font-size: 12.5px;
+    line-height: 1.6;
+    outline: none;
+    resize: vertical;
+  }
+  .settings-textarea:focus {
+    background: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .toast-stack {
+    position: fixed;
+    bottom: 92px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 80;
+    pointer-events: none;
+  }
+  .toast-item {
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    animation: popIn 0.16s ease-out;
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- =========================================================
+       LEFT SIDEBAR
+       ========================================================= -->
+  <aside id="leftSidebar" class="sidebar">
+    <div class="zinfty-brand-bar">
+      <div class="zinfty-brand-link">
+        <div class="zinfty-emblem-box">
+          <img src="./logo.png" alt="Zinfty AI 로고" onerror="this.onerror=null;this.src='https://placehold.co/120x120/0b1324/38bdf8?text=Z%E2%88%9E';">
+        </div>
+        <div>
+          <div class="zinfty-brand-name">Zinfty AI</div>
+          <div class="zinfty-brand-sub">Infinite LLM Hub</div>
+        </div>
+      </div>
+      <button type="button" id="btnCloseSidebar" class="btn-mobile-menu" title="닫기">✕</button>
+    </div>
+
+    <div class="sidebar-top">
+      <button type="button" id="btnNewChat" class="btn-new-chat">
+        <span>+ 새 대화</span>
+        <span class="kbd-tag">Ctrl+K</span>
+      </button>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="text" id="chatSearchInput" placeholder="대화 기록 검색...">
+    </div>
+
+    <div id="sessionListContainer" class="session-list"></div>
+
+    <div class="sidebar-footer">
+      <div class="section-label-row">
+        <span>API 키 연결 상태</span>
+        <button type="button" id="btnOpenKeysFromSidebar" class="link-btn">키 관리 / 가이드 →</button>
+      </div>
+      <div id="sidebarKeyStatusGrid" class="key-status-grid"></div>
+      <button type="button" id="btnFooterSettings" class="btn-sidebar-settings">
+        <span>시스템 프롬프트 · 창의성</span>
+        <span id="sidebarTempBadge" class="kbd-tag">T 0.7</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       CENTER MAIN WORKSPACE
+       ========================================================= -->
+  <main class="main-workspace">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button type="button" id="btnOpenSidebar" class="btn-mobile-menu" title="메뉴 열기">☰</button>
+
+        <div id="modelDropdownWrapper" class="model-picker-wrapper">
+          <button type="button" id="modelPickerButton" class="model-picker-btn">
+            <span id="headerBrandLogo" class="brand-logo brand-logo-gemini"></span>
+            <span id="headerModelTitle" class="model-picker-title">Gemini 2.5 Flash</span>
+            <span id="headerModelBadge" class="badge-pill badge-blue hide-mobile">표준 권장</span>
+            <span style="font-size:11px;color:#64748b;">▼</span>
+          </button>
+
+          <div id="modelDropdownMenu" class="model-dropdown">
+            <div class="dd-provider-tabs">
+              <button type="button" id="dd-tab-gemini" class="dd-tab-btn active" data-prov="gemini">
+                <span class="brand-logo sm brand-logo-gemini"></span>
+                <span>Gemini</span>
+              </button>
+              <button type="button" id="dd-tab-claude" class="dd-tab-btn" data-prov="claude">
+                <span class="brand-logo sm brand-logo-claude"></span>
+                <span>Claude</span>
+              </button>
+              <button type="button" id="dd-tab-openai" class="dd-tab-btn" data-prov="openai">
+                <span class="brand-logo sm brand-logo-openai"></span>
+                <span>ChatGPT</span>
+              </button>
+            </div>
+
+            <div id="ddFetchBar" class="dd-fetch-bar">
+              <button type="button" id="btnFetchLiveModels" class="btn-fetch-models">
+                <span>🔄 내 API 키의 사용 가능 모델 목록 실시간 조회</span>
+              </button>
+            </div>
+
+            <div id="ddModelList" class="dd-model-list"></div>
+
+            <div class="dd-custom-box">
+              <label class="dd-custom-label" for="ddCustomModelInput">커스텀 모델 ID 직접 입력</label>
+              <div class="dd-custom-row">
+                <input type="text" id="ddCustomModelInput" placeholder="예: gemini-3.5-flash-lite">
+                <button type="button" id="btnApplyCustomModel" class="btn-dark-sm">적용</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button type="button" id="headerKeyBtn" class="btn-header-key">
+          <span>🔑</span>
+          <span id="headerKeyBtnText">API 키 설정 / 가이드</span>
+        </button>
+        <button type="button" id="btnToggleCanvasHeader" class="btn-header-outline hide-mobile">
+          <span>◫</span>
+          <span>Canvas</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat Viewport -->
+    <div id="chatScrollArea" class="chat-scroll-area">
+      <div class="container-narrow">
+        <!-- Welcome Hero -->
+        <section id="welcomeHero" class="welcome-hero">
+          <div>
+            <div class="hero-zinfty-showcase">
+              <div class="hero-zinfty-card" title="Zinfty AI Official Logo">
+                <img src="./logo.png" alt="Zinfty AI 공식 로고" onerror="this.onerror=null;this.src='https://placehold.co/240x240/0a1120/38bdf8?text=Zinfty+AI';">
+              </div>
+              <div>
+                <div class="hero-badge">
+                  <span class="pulse-dot"></span>
+                  <span>Zinfty AI · 표준 공식 API 스펙 · 100% 로컬 브라우저 저장</span>
+                </div>
+                <h1 class="hero-title">
+                  안녕하세요, <span class="gradient-text">Zinfty AI</span>입니다.
+                </h1>
+              </div>
+            </div>
+            <p class="hero-subtitle">
+              무한한 AI 모델 연결을 하나로 통합한 <strong>Zinfty AI</strong>에서 Google Gemini, Anthropic Claude, OpenAI ChatGPT를 본인 API 키로 제한 없이 즉시 사용하세요.
+            </p>
+          </div>
+
+          <div class="brand-cards-grid">
+            <div class="brand-card" data-card-prov="gemini">
+              <div class="brand-card-top">
+                <div class="brand-icon-box"><span class="brand-logo lg brand-logo-gemini"></span></div>
+                <span class="badge-pill badge-emerald">무료 티어 지원</span>
+              </div>
+              <h3>Google Gemini ↗</h3>
+              <p>Gemini 3.5 Flash-Lite · 3.5 Flash · 3.8 Flash · Gemini 4 시리즈 표준 연결</p>
+            </div>
+
+            <div class="brand-card" data-card-prov="claude">
+              <div class="brand-card-top">
+                <div class="brand-icon-box"><span class="brand-logo lg brand-logo-claude"></span></div>
+                <span class="badge-pill badge-orange">코딩 · 추론 특화</span>
+              </div>
+              <h3>Anthropic Claude ↗</h3>
+              <p>Claude Sonnet 5.5 · Opus 5.5 · Haiku 5.5 · Fable 5.2 표준 연결</p>
+            </div>
+
+            <div class="brand-card" data-card-prov="openai">
+              <div class="brand-card-top">
+                <div class="brand-icon-box"><span class="brand-logo lg brand-logo-openai"></span></div>
+                <span class="badge-pill badge-slate">범용 플래그십</span>
+              </div>
+              <h3>OpenAI ChatGPT ↗</h3>
+              <p>GPT-5.4 · GPT-5.4 mini · GPT-5.6 Sol · GPT-6.1 Terra 표준 스트리밍</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="starter-section-label">빠른 시작 프롬프트</div>
+            <div class="starters-grid">
+              <button type="button" class="starter-btn" data-starter="단일 HTML 파일로 작동하는 깔끔한 화이트 테마 뽀모도로 타이머 & 할 일 관리 웹앱을 만들어줘.">
+                <div class="starter-title">💻 단일 HTML 웹앱 제작 + Canvas 실행</div>
+                <div class="starter-desc">생성된 HTML/JS 코드를 우측 분할 화면에서 즉시 실행</div>
+              </button>
+              <button type="button" class="starter-btn" data-starter="이 코드의 시간 복잡도를 분석하고 가독성과 성능을 높인 리팩토링 버전을 제안해줘.">
+                <div class="starter-title">⚙️ 코드 리뷰 및 성능 최적화</div>
+                <div class="starter-desc">코드 파일을 첨부하거나 붙여넣어 정밀 분석</div>
+              </button>
+              <button type="button" class="starter-btn" data-starter="신규 B2B SaaS 서비스 런칭을 위한 핵심 가치 제안과 초기 고객 확보 전략 5가지를 정리해줘.">
+                <div class="starter-title">📊 비즈니스 전략 & 기획 브레인스토밍</div>
+                <div class="starter-desc">구조화된 실행 계획과 핵심 요약 도출</div>
+              </button>
+              <button type="button" class="starter-btn" data-starter="해외 파트너사에 보낼 정중하고 설득력 있는 협업 제안 이메일을 영문과 국문으로 작성해줘.">
+                <div class="starter-title">✍️ 비즈니스 영문 · 국문 번역 라이팅</div>
+                <div class="starter-desc">자연스럽고 세련된 비즈니스 문체로 작성</div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Messages Feed -->
+        <section id="chatMessagesContainer" class="messages-feed hidden"></section>
+      </div>
+    </div>
+
+    <!-- Floating Bottom Composer -->
+    <div class="composer-area">
+      <div class="container-narrow">
+        <div id="composerMissingKeyBar" class="missing-key-banner">
+          <span>⚠️ <strong id="missingKeyProviderName">Google Gemini</strong> API 키가 아직 등록되지 않았습니다.</span>
+          <button type="button" id="btnBannerOpenKey" class="btn-amber">키 등록하기 →</button>
+        </div>
+
+        <div class="composer-box">
+          <div id="attachmentsPreviewStrip" class="attachments-strip"></div>
+
+          <textarea id="promptTextarea" class="prompt-textarea" rows="1"
+            placeholder="메시지를 입력하세요... (이미지 Ctrl+V 붙여넣기, 코드/텍스트 파일 첨부 지원)"></textarea>
+
+          <div class="composer-toolbar">
+            <div class="toolbar-left">
+              <input type="file" id="fileAttachmentInput" multiple accept="image/*,.txt,.md,.js,.ts,.py,.html,.css,.json,.csv" style="display:none;">
+              <button type="button" id="btnAttachFile" class="tool-pill" title="이미지 또는 파일 첨부">
+                <span>+ 이미지/파일 첨부</span>
+              </button>
+              <button type="button" id="btnComposerSettings" class="tool-pill" title="시스템 프롬프트 및 창의성 설정">
+                <span>⚙️ 시스템 설정 (<span id="composerTempLabel">T 0.7</span>)</span>
+              </button>
+            </div>
+
+            <div class="toolbar-right">
+              <button type="button" id="primaryActionBtn" class="btn-send" title="전송">↑</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-hint-row">
+          <span>Enter 전송 · Shift + Enter 줄바꿈 · API 키는 내 브라우저에만 저장됩니다</span>
+          <span id="activeModelFooterTag" style="font-family:var(--font-mono);">Gemini · gemini-3.5-flash-lite</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       RIGHT SPLIT DRAWER: LIVE HTML/JS CANVAS PREVIEW
+       ========================================================= -->
+  <aside id="canvasDrawer" class="canvas-drawer">
+    <div class="canvas-header">
+      <div>
+        <div style="font-size:13px;font-weight:800;">Live Canvas 미리보기</div>
+        <div style="font-size:10.5px;color:var(--text-secondary);">HTML / CSS / JS 실시간 실행</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" id="canvasTabPreview" class="btn-dark-sm">미리보기</button>
+        <button type="button" id="canvasTabCode" class="btn-outline">소스 코드</button>
+        <button type="button" id="btnCopyCanvas" class="btn-outline">복사</button>
+        <button type="button" id="btnCloseCanvas" class="btn-outline">✕</button>
+      </div>
+    </div>
+    <div class="canvas-body">
+      <iframe id="canvasIframe" class="canvas-iframe" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+      <pre id="canvasCodeView" class="canvas-code-pre"></pre>
+    </div>
+  </aside>
+</div>
+
+<!-- =========================================================
+     MODAL 1: API KEY GUIDE & REGISTRATION
+     ========================================================= -->
+<div id="keyGuideModal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <h2>제공사별 API 키 발급 가이드 및 등록</h2>
+        <p>발급받은 공식 API 키를 입력하면 즉시 표준 API로 연결됩니다.</p>
+      </div>
+      <button type="button" id="btnCloseKeyModal" class="btn-outline">✕</button>
+    </div>
+
+    <div class="modal-brand-tabs">
+      <button type="button" id="modal-tab-gemini" class="modal-tab active" data-modal-prov="gemini">
+        <span class="brand-logo sm brand-logo-gemini"></span>
+        <span>Google Gemini</span>
+      </button>
+      <button type="button" id="modal-tab-claude" class="modal-tab" data-modal-prov="claude">
+        <span class="brand-logo sm brand-logo-claude"></span>
+        <span>Anthropic Claude</span>
+      </button>
+      <button type="button" id="modal-tab-openai" class="modal-tab" data-modal-prov="openai">
+        <span class="brand-logo sm brand-logo-openai"></span>
+        <span>OpenAI ChatGPT</span>
+      </button>
+    </div>
+
+    <div id="modalGuideBody" class="modal-body"></div>
+
+    <div class="modal-footer-key">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <label id="modalInputLabel" for="modalApiKeyField" style="font-size:12px;font-weight:800;">Google Gemini API 키 입력</label>
+        <span id="modalTestStatus" style="font-size:12px;font-weight:700;"></span>
+      </div>
+      <div class="key-input-row">
+        <div class="key-input-wrap">
+          <input type="password" id="modalApiKeyField" placeholder="API 키를 붙여넣으세요...">
+          <button type="button" id="btnToggleKeyEye" class="btn-toggle-eye" title="키 표시/숨기기">👁</button>
+        </div>
+        <button type="button" id="btnDeleteApiKey" class="btn-danger-outline">키 삭제</button>
+        <button type="button" id="btnTestApiKey" class="btn-outline">연결 테스트 & 모델 불러오기</button>
+        <button type="button" id="btnSaveApiKey" class="btn-primary">저장 및 적용</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 2: SYSTEM PROMPT & TEMPERATURE SETTINGS
+     ========================================================= -->
+<div id="settingsModal" class="modal-overlay">
+  <div class="modal-card narrow">
+    <div class="modal-header">
+      <div>
+        <h2>시스템 프롬프트 & 창의성 설정</h2>
+        <p>역할 프리셋을 선택하거나 직접 시스템 지침과 응답 온도를 설정합니다.</p>
+      </div>
+      <button type="button" id="btnCloseSettingsModal" class="btn-outline">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div>
+        <div style="font-size:12px;font-weight:800;margin-bottom:8px;">빠른 역할 프리셋</div>
+        <div id="rolePresetRow" style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="tool-pill" data-preset="">기본 어시스턴트</button>
+          <button type="button" class="tool-pill" data-preset="당신은 원어민 수준의 뉘앙스를 살리는 전문 번역가입니다. 문맥에 맞게 자연스럽고 정확하게 번역하고 필요시 핵심 표현을 간단히 해설하세요.">전문 번역가</button>
+          <button type="button" class="tool-pill" data-preset="당신은 15년 경력의 시니어 풀스택 아키텍트입니다. 깔끔하고 유지보수하기 좋은 프로덕션 수준의 코드와 명확한 기술적 근거를 제시하세요.">시니어 개발자</button>
+          <button type="button" class="tool-pill" data-preset="당신은 가독성과 설득력을 극대화하는 전문 글쓰기 에디터입니다. 문장 구조를 다듬고 명확한 톤앤매너로 교정해 주세요.">글쓰기 에디터</button>
+          <button type="button" class="tool-pill" data-preset="당신은 핵심 정보만 빠르게 구조화하는 요약 전문가입니다. 불릿 포인트와 표를 활용해 한눈에 들어오게 정리하세요.">요약 전문가</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="settingsSystemPrompt" style="display:block;font-size:12px;font-weight:800;margin-bottom:6px;">시스템 프롬프트 (직접 편집 가능)</label>
+        <textarea id="settingsSystemPrompt" class="settings-textarea" rows="4" placeholder="예: 당신은 친절하고 정확한 한국어 AI 어시스턴트입니다."></textarea>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span style="font-weight:800;">창의성 (Temperature)</span>
+          <span id="settingsTempDisplay" style="font-family:var(--font-mono);font-weight:800;color:var(--accent);">0.7</span>
+        </div>
+        <input type="range" id="settingsTempRange" min="0" max="1" step="0.1" value="0.7" style="width:100%;accent-color:var(--accent);">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px;">
+          <span>0.0 (정확도 · 코딩)</span>
+          <span>1.0 (창의적 표현)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer-key" style="flex-direction:row;justify-content:flex-end;">
+      <button type="button" id="btnCancelSettings" class="btn-outline">취소</button>
+      <button type="button" id="btnSaveSettings" class="btn-primary">설정 저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastStack" class="toast-stack"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. VERIFIED LATEST MODELS & PROVIDER DEFINITIONS
+  // =========================================================================
+  var PROVIDERS = {
+    gemini: {
+      id: "gemini",
+      name: "Google Gemini",
+      shortName: "Gemini",
+      logoClass: "brand-logo-gemini",
+      keyPlaceholder: "AIzaSy... 로 시작하는 Gemini API 키 입력",
+      defaultModel: "gemini-3.5-flash-lite",
+      models: [
+        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite", badge: "기본 권장", badgeClass: "badge-emerald", desc: "신규 API 키 기본 권장 · 가장 빠르고 한도가 넉넉한 경량 모델" },
+        { id: "gemini-3.5-flash", name: "Gemini 3.5 Flash", badge: "고성능 표준", badgeClass: "badge-blue", desc: "빠른 속도와 균형 잡힌 멀티모달 · 코딩 성능" },
+        { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", badge: "차세대 Flash", badgeClass: "badge-blue", desc: "향상된 추론과 지시 이행 능력을 갖춘 최신 Flash" },
+        { id: "gemini-4-neon", name: "Gemini 4 Neon", badge: "Gemini 4", badgeClass: "badge-purple", desc: "초고속 실시간 응답 특화 Gemini 4 경량 아키텍처" },
+        { id: "gemini-4-carbon", name: "Gemini 4 Carbon", badge: "Gemini 4 Pro", badgeClass: "badge-dark", desc: "복잡한 코드 아키텍처 및 심층 추론용 플래그십" },
+        { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", badge: "초경량", badgeClass: "badge-slate", desc: "초저지연 실시간 스트리밍 전용 모델" },
+        { id: "gemini-4-argon", name: "Gemini 4 Argon", badge: "장문 맥락", badgeClass: "badge-slate", desc: "대용량 문서 · 코드베이스 정밀 분석 특화" }
+      ],
+      guide: {
+        pillText: "무료 티어 지원 · 카드 등록 불필요",
+        pillClass: "badge-emerald",
+        consoleUrl: "https://aistudio.google.com/apikey",
+        consoleLabel: "Google AI Studio API 키 발급 열기 ↗",
+        steps: [
+          "[Google AI Studio API 키 발급 열기] 버튼을 눌러 구글 계정으로 로그인합니다.",
+          "[Create API key] 버튼을 클릭해 새 API 키를 생성합니다.",
+          "생성된 AIzaSy... 키를 복사해 아래 입력창에 붙여넣고 [연결 테스트 & 모델 불러오기]를 누르세요.",
+          "기본 권장 모델(gemini-3.5-flash-lite) 및 내 키에서 허용된 모델 목록이 자동으로 연결됩니다."
+        ],
+        tip: "💡 안내: Google 신규 API 키 정책에 따라 기본 모델이 gemini-3.5-flash-lite로 자동 설정되어 있습니다. 상단 드롭다운의 [내 API 키의 사용 가능 모델 목록 실시간 조회]를 누르면 내 계정에서 활성화된 전체 모델 목록을 바로 불러올 수 있습니다."
+      }
+    },
+    claude: {
+      id: "claude",
+      name: "Anthropic Claude",
+      shortName: "Claude",
+      logoClass: "brand-logo-claude",
+      keyPlaceholder: "sk-ant-api03-... 로 시작하는 Claude 키 입력",
+      defaultModel: "claude-sonnet-5-5",
+      models: [
+        { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", badge: "기본 권장", badgeClass: "badge-orange", desc: "코딩 · 에이전트 · 실무 작업 최적의 밸런스" },
+        { id: "claude-opus-5-5", name: "Claude Opus 5.5", badge: "최고 지능", badgeClass: "badge-dark", desc: "고난도 아키텍처 설계 및 심층 추론 플래그십" },
+        { id: "claude-haiku-5-5", name: "Claude Haiku 5.5", badge: "초고속", badgeClass: "badge-emerald", desc: "즉각적인 응답 속도와 경제적인 토큰 비용" },
+        { id: "claude-fable-5-2", name: "Claude Fable 5.2", badge: "창작 특화", badgeClass: "badge-purple", desc: "장문 스토리텔링 · 기획 · 카피라이팅 특화" },
+        { id: "claude-sonnet-4-6", name: "Claude Sonnet 4.6", badge: "안정 호환", badgeClass: "badge-slate", desc: "검증된 엔터프라이즈 코딩 · 분석 모델" },
+        { id: "claude-opus-4-7", name: "Claude Opus 4.7", badge: "추론 호환", badgeClass: "badge-slate", desc: "정밀 논리 검증 및 심층 리서치 모델" }
+      ],
+      guide: {
+        pillText: "선불 크레딧 충전 방식 (최소 $5)",
+        pillClass: "badge-orange",
+        consoleUrl: "https://console.anthropic.com/settings/keys",
+        consoleLabel: "Anthropic Console 키 발급 열기 ↗",
+        steps: [
+          "[Anthropic Console 키 발급 열기]를 클릭하여 로그인합니다.",
+          "[Billing] 메뉴에서 최소 $5 API 크레딧을 충전합니다.",
+          "[API Keys] 메뉴에서 [+ Create Key]를 눌러 sk-ant-... 키를 생성하고 복사합니다.",
+          "아래 입력창에 붙여넣고 [저장 및 적용]을 클릭하면 바로 사용할 수 있습니다."
+        ],
+        tip: "🔒 브라우저 직접 통신을 위한 Anthropic 공식 헤더(anthropic-dangerous-direct-browser-access)가 표준 규격으로 포함됩니다."
+      }
+    },
+    openai: {
+      id: "openai",
+      name: "OpenAI ChatGPT",
+      shortName: "ChatGPT",
+      logoClass: "brand-logo-openai",
+      keyPlaceholder: "sk-proj-... 또는 sk-... 로 시작하는 OpenAI 키 입력",
+      defaultModel: "gpt-5.4",
+      models: [
+        { id: "gpt-5.4", name: "GPT-5.4", badge: "기본 권장", badgeClass: "badge-dark", desc: "멀티모달 · 추론 · 코딩 통합 범용 플래그십" },
+        { id: "gpt-5.4-mini", name: "GPT-5.4 mini", badge: "초고속 · 가성비", badgeClass: "badge-emerald", desc: "빠르고 경제적인 차세대 경량 표준 모델" },
+        { id: "gpt-5.4-nano", name: "GPT-5.4 nano", badge: "초경량", badgeClass: "badge-slate", desc: "즉각적인 분류 · 요약 · 초저지연 응답" },
+        { id: "gpt-5.6-sol", name: "GPT-5.6 Sol", badge: "고성능 추론", badgeClass: "badge-blue", desc: "복합 문제 해결 및 심층 분석 강화 모델" },
+        { id: "gpt-6.1-terra", name: "GPT-6.1 Terra", badge: "최상위", badgeClass: "badge-purple", desc: "대규모 코드베이스 및 정밀 추론 모델" },
+        { id: "gpt-6-luna", name: "GPT-6 Luna", badge: "멀티모달", badgeClass: "badge-slate", desc: "시각 이해 및 창의적 생성 균형 모델" }
+      ],
+      guide: {
+        pillText: "선불 크레딧 충전 방식 (ChatGPT 구독과 별도)",
+        pillClass: "badge-slate",
+        consoleUrl: "https://platform.openai.com/api-keys",
+        consoleLabel: "OpenAI Platform 키 발급 열기 ↗",
+        steps: [
+          "[OpenAI Platform 키 발급 열기] 버튼으로 이동해 로그인합니다.",
+          "[Settings -> Billing]에서 API용 크레딧(최소 $5)을 충전합니다.",
+          "[API keys] 메뉴에서 [+ Create new secret key]를 눌러 키를 생성합니다.",
+          "생성된 sk-... 키를 복사해 아래에 저장하면 모든 GPT 모델을 즉시 사용할 수 있습니다."
+        ],
+        tip: "💡 [연결 테스트 & 모델 불러오기]를 누르면 내 OpenAI 계정이 접근 가능한 전체 모델 목록을 자동으로 가져옵니다."
+      }
+    }
+  };
+
+  // =========================================================================
+  // 2. SAFE STORAGE & STATE
+  // =========================================================================
+  function readStorageJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+    } catch (e) {}
+  }
+
+  var savedProv = localStorage.getItem("omnikey_std_provider");
+  var initialProv = PROVIDERS[savedProv] ? savedProv : "gemini";
+
+  var storedModels = readStorageJSON("omnikey_std_models", {
+    gemini: "gemini-3.5-flash-lite",
+    claude: "claude-sonnet-5-5",
+    openai: "gpt-5.4"
+  });
+  var storedCustom = readStorageJSON("omnikey_std_custom_models", { gemini: "", claude: "", openai: "" });
+
+  // Automatic migration from deprecated gemini-2.5 models to gemini-3.5-flash-lite
+  if (!storedModels.gemini || /^gemini-2\.5/.test(storedModels.gemini)) {
+    storedModels.gemini = "gemini-3.5-flash-lite";
+    writeStorage("omnikey_std_models", storedModels);
+  }
+  if (/^gemini-2\.5/.test(storedCustom.gemini || "")) {
+    storedCustom.gemini = "";
+    writeStorage("omnikey_std_custom_models", storedCustom);
+  }
+
+  var state = {
+    provider: initialProv,
+    dropdownProvider: initialProv,
+    keys: readStorageJSON("omnikey_std_keys", { gemini: "", claude: "", openai: "" }),
+    selectedModels: storedModels,
+    customModels: storedCustom,
+    fetchedModels: readStorageJSON("omnikey_std_fetched_models", { gemini: [], claude: [], openai: [] }),
+    systemPrompt: localStorage.getItem("omnikey_std_sysprompt") || "",
+    temperature: parseFloat(localStorage.getItem("omnikey_std_temp") || "0.7") || 0.7,
+    sessions: readStorageJSON("omnikey_std_sessions", []),
+    currentSessionId: null,
+    attachments: [],
+    isStreaming: false,
+    abortController: null,
+    modalTab: "gemini",
+    canvasCode: "<!DOCTYPE html>\n<html lang=\"ko\">\n<body style=\"font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#475569;\">\n  <h2>AI가 생성한 HTML 코드 블록에서 [Canvas 미리보기]를 눌러보세요!</h2>\n</body>\n</html>"
+  };
+
+  function el(id) { return document.getElementById(id); }
+
+  function createEl(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function getProviderModelsList(provId) {
+    var base = PROVIDERS[provId].models.slice();
+    var extra = state.fetchedModels[provId] || [];
+    extra.forEach(function(m) {
+      if (!base.some(function(b) { return b.id === m.id; })) {
+        base.push(m);
+      }
+    });
+    return base;
+  }
+
+  function getActiveModelObj() {
+    var p = state.provider;
+    var custom = (state.customModels[p] || "").trim();
+    if (custom) {
+      return { id: custom, name: custom, badge: "커스텀 ID", badgeClass: "badge-purple", desc: "사용자 직접 입력 모델" };
+    }
+    var modelId = state.selectedModels[p] || PROVIDERS[p].defaultModel;
+    var list = getProviderModelsList(p);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === modelId) return list[i];
+    }
+    return { id: modelId, name: modelId, badge: "선택됨", badgeClass: "badge-blue", desc: "" };
+  }
+
+  function getCurrentSession() {
+    for (var i = 0; i < state.sessions.length; i++) {
+      if (state.sessions[i].id === state.currentSessionId) return state.sessions[i];
+    }
+    return state.sessions[0] || null;
+  }
+
+  function saveSessions() {
+    writeStorage("omnikey_std_sessions", state.sessions);
+  }
+
+  function createNewSession(shouldRender) {
+    var newId = "chat_" + Date.now();
+    state.sessions.unshift({
+      id: newId,
+      title: "새로운 대화",
+      updatedAt: Date.now(),
+      messages: []
+    });
+    state.currentSessionId = newId;
+    saveSessions();
+    if (shouldRender !== false) {
+      renderSessionList();
+      renderChatViewport();
+      toggleSidebar(false);
+    }
+  }
+
+  // =========================================================================
+  // 3. LIVE MODEL DISCOVERY (FETCH VALID MODELS FROM USER'S OWN API KEY)
+  // =========================================================================
+  async function fetchAvailableModelsForProvider(provId, explicitKey) {
+    var key = (explicitKey || state.keys[provId] || "").trim();
+    if (!key) {
+      throw new Error("먼저 " + PROVIDERS[provId].shortName + " API 키를 입력해 주세요.");
+    }
+
+    if (provId === "gemini") {
+      var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key));
+      var data = await res.json().catch(function() { return {}; });
+      if (!res.ok) {
+        throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+      }
+      var list = (data.models || [])
+        .filter(function(m) {
+          return Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.indexOf("generateContent") !== -1;
+        })
+        .map(function(m) {
+          var cleanId = String(m.name || "").replace(/^models\//, "");
+          return {
+            id: cleanId,
+            name: m.displayName || cleanId,
+            badge: "내 키 지원",
+            badgeClass: "badge-emerald",
+            desc: cleanId
+          };
+        });
+      state.fetchedModels.gemini = list;
+      writeStorage("omnikey_std_fetched_models", state.fetchedModels);
+      return list;
+    }
+
+    if (provId === "openai") {
+      var res2 = await fetch("https://api.openai.com/v1/models", {
+        headers: { "Authorization": "Bearer " + key }
+      });
+      var data2 = await res2.json().catch(function() { return {}; });
+      if (!res2.ok) {
+        throw new Error((data2 && data2.error && data2.error.message) || ("HTTP " + res2.status));
+      }
+      var list2 = (data2.data || [])
+        .filter(function(m) {
+          return /^(gpt-|o1|o3|o4|chatgpt-)/.test(m.id) && !/(audio|realtime|transcribe|tts|image)/.test(m.id);
+        })
+        .sort(function(a, b) { return a.id.localeCompare(b.id); })
+        .map(function(m) {
+          return {
+            id: m.id,
+            name: m.id,
+            badge: "내 키 지원",
+            badgeClass: "badge-emerald",
+            desc: "OpenAI API 지원 모델"
+          };
+        });
+      state.fetchedModels.openai = list2;
+      writeStorage("omnikey_std_fetched_models", state.fetchedModels);
+      return list2;
+    }
+
+    if (provId === "claude") {
+      var res3 = await fetch("https://api.anthropic.com/v1/models", {
+        headers: {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        }
+      });
+      var data3 = await res3.json().catch(function() { return {}; });
+      if (!res3.ok) {
+        throw new Error((data3 && data3.error && data3.error.message) || ("HTTP " + res3.status));
+      }
+      var list3 = (data3.data || []).map(function(m) {
+        return {
+          id: m.id,
+          name: m.display_name || m.id,
+          badge: "내 키 지원",
+          badgeClass: "badge-emerald",
+          desc: m.id
+        };
+      });
+      state.fetchedModels.claude = list3;
+      writeStorage("omnikey_std_fetched_models", state.fetchedModels);
+      return list3;
+    }
+
+    return [];
+  }
+
+  // =========================================================================
+  // 4. UI RENDERING
+  // =========================================================================
+  function refreshAllUI() {
+    updateHeaderAndComposer();
+    renderSidebarKeyStatus();
+    renderSessionList();
+    renderChatViewport();
+  }
+
+  function updateHeaderAndComposer() {
+    var p = state.provider;
+    var prov = PROVIDERS[p];
+    var modelObj = getActiveModelObj();
+    var hasKey = Boolean((state.keys[p] || "").trim());
+
+    el("headerBrandLogo").className = "brand-logo " + prov.logoClass;
+    el("headerModelTitle").textContent = modelObj.name;
+
+    var badgeEl = el("headerModelBadge");
+    badgeEl.textContent = modelObj.badge;
+    badgeEl.className = "badge-pill hide-mobile " + modelObj.badgeClass;
+
+    var keyBtn = el("headerKeyBtn");
+    var keyBtnText = el("headerKeyBtnText");
+    if (hasKey) {
+      keyBtn.classList.add("connected");
+      keyBtnText.textContent = prov.shortName + " 연결됨";
+    } else {
+      keyBtn.classList.remove("connected");
+      keyBtnText.textContent = "API 키 설정 / 가이드";
+    }
+
+    var missingBar = el("composerMissingKeyBar");
+    if (hasKey) {
+      missingBar.classList.add("hidden");
+    } else {
+      missingBar.classList.remove("hidden");
+      el("missingKeyProviderName").textContent = prov.name;
+    }
+
+    el("composerTempLabel").textContent = "T " + state.temperature.toFixed(1);
+    el("sidebarTempBadge").textContent = "T " + state.temperature.toFixed(1);
+    el("activeModelFooterTag").textContent = prov.shortName + " · " + modelObj.id;
+  }
+
+  function renderSidebarKeyStatus() {
+    var grid = el("sidebarKeyStatusGrid");
+    grid.innerHTML = "";
+    ["gemini", "claude", "openai"].forEach(function(id) {
+      var connected = Boolean((state.keys[id] || "").trim());
+      var btn = createEl("button", "key-status-pill" + (connected ? " connected" : ""));
+      btn.type = "button";
+      btn.title = PROVIDERS[id].name + (connected ? " (연결됨)" : " (미등록)");
+      btn.appendChild(createEl("span", "brand-logo sm " + PROVIDERS[id].logoClass));
+      btn.appendChild(createEl("span", "status-dot"));
+      btn.addEventListener("click", function() { openKeyModal(id); });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderSessionList() {
+    var container = el("sessionListContainer");
+    var query = (el("chatSearchInput").value || "").trim().toLowerCase();
+    container.innerHTML = "";
+
+    var filtered = state.sessions.filter(function(s) {
+      if (!query) return true;
+      if (s.title.toLowerCase().indexOf(query) !== -1) return true;
+      return s.messages.some(function(m) {
+        return (m.content || "").toLowerCase().indexOf(query) !== -1;
+      });
+    });
+
+    if (filtered.length === 0) {
+      var empty = createEl("div", "", "대화 기록이 없습니다.");
+      empty.style.cssText = "text-align:center;padding:24px 0;font-size:12px;color:#94a3b8;";
+      container.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function(s) {
+      var row = createEl("div", "session-item" + (s.id === state.currentSessionId ? " active" : ""));
+      var titleSpan = createEl("span", "session-title", s.title);
+      var delBtn = createEl("button", "session-del", "삭제");
+      delBtn.type = "button";
+
+      delBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        state.sessions = state.sessions.filter(function(item) { return item.id !== s.id; });
+        if (state.sessions.length === 0) {
+          createNewSession(false);
+        } else if (state.currentSessionId === s.id) {
+          state.currentSessionId = state.sessions[0].id;
+        }
+        saveSessions();
+        renderSessionList();
+        renderChatViewport();
+      });
+
+      row.addEventListener("click", function() {
+        if (state.isStreaming) return;
+        state.currentSessionId = s.id;
+        renderSessionList();
+        renderChatViewport();
+        toggleSidebar(false);
+      });
+
+      row.appendChild(titleSpan);
+      row.appendChild(delBtn);
+      container.appendChild(row);
+    });
+  }
+
+  // =========================================================================
+  // 5. MODEL DROPDOWN MENU
+  // =========================================================================
+  function toggleModelDropdown(forceState) {
+    var menu = el("modelDropdownMenu");
+    var willOpen = typeof forceState === "boolean" ? forceState : !menu.classList.contains("open");
+    if (willOpen) {
+      state.dropdownProvider = state.provider;
+      renderModelDropdown();
+      menu.classList.add("open");
+    } else {
+      menu.classList.remove("open");
+    }
+  }
+
+  function renderModelDropdown() {
+    var dp = state.dropdownProvider;
+    var models = getProviderModelsList(dp);
+
+    ["gemini", "claude", "openai"].forEach(function(id) {
+      var tab = el("dd-tab-" + id);
+      if (id === dp) tab.classList.add("active");
+      else tab.classList.remove("active");
+    });
+
+    var listEl = el("ddModelList");
+    listEl.innerHTML = "";
+    var activeModelId = getActiveModelObj().id;
+
+    models.forEach(function(m) {
+      var isSelected = (state.provider === dp && activeModelId === m.id);
+      var itemBtn = createEl("button", "dd-model-item" + (isSelected ? " selected" : ""));
+      itemBtn.type = "button";
+
+      var leftDiv = createEl("div");
+      var nameRow = createEl("div", "dd-model-name-row");
+      nameRow.appendChild(createEl("span", "", m.name));
+      nameRow.appendChild(createEl("span", "badge-pill " + m.badgeClass, m.badge));
+      leftDiv.appendChild(nameRow);
+      if (m.desc) {
+        leftDiv.appendChild(createEl("div", "dd-model-desc", m.desc));
+      }
+      itemBtn.appendChild(leftDiv);
+
+      if (isSelected) {
+        var check = createEl("span", "", "✓");
+        check.style.cssText = "color:#2563eb;font-weight:800;font-size:14px;";
+        itemBtn.appendChild(check);
+      }
+
+      itemBtn.addEventListener("click", function() {
+        selectModel(dp, m.id);
+      });
+      listEl.appendChild(itemBtn);
+    });
+
+    el("ddCustomModelInput").value = state.customModels[dp] || "";
+  }
+
+  function selectModel(provId, modelId) {
+    state.provider = provId;
+    state.selectedModels[provId] = modelId;
+    state.customModels[provId] = "";
+
+    writeStorage("omnikey_std_provider", provId);
+    writeStorage("omnikey_std_models", state.selectedModels);
+    writeStorage("omnikey_std_custom_models", state.customModels);
+
+    toggleModelDropdown(false);
+    updateHeaderAndComposer();
+    showToast(PROVIDERS[provId].shortName + " · " + modelId + " 선택됨");
+  }
+
+  function applyCustomModel() {
+    var val = el("ddCustomModelInput").value.trim();
+    if (!val) return;
+    var dp = state.dropdownProvider;
+    state.provider = dp;
+    state.customModels[dp] = val;
+
+    writeStorage("omnikey_std_provider", dp);
+    writeStorage("omnikey_std_custom_models", state.customModels);
+
+    toggleModelDropdown(false);
+    updateHeaderAndComposer();
+    showToast("커스텀 모델 적용: " + val);
+  }
+
+  // =========================================================================
+  // 6. SAFE MARKDOWN & CODE BLOCK PARSER
+  // =========================================================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function formatInlineMarkdown(escapedLine) {
+    var out = escapedLine.replace(/`([^`]+)`/g, "<code class=\"inline-code\">$1</code>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener noreferrer\">$1</a>");
+    return out;
+  }
+
+  function renderRichMarkdownToElement(container, rawText) {
+    container.innerHTML = "";
+    if (!rawText) return;
+
+    var fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+    var lastIndex = 0;
+    var match;
+
+    while ((match = fenceRegex.exec(rawText)) !== null) {
+      if (match.index > lastIndex) {
+        appendTextBlocks(container, rawText.slice(lastIndex, match.index));
+      }
+      appendCodeBlock(container, match[1] || "plaintext", match[2]);
+      lastIndex = fenceRegex.lastIndex;
+    }
+
+    if (lastIndex < rawText.length) {
+      appendTextBlocks(container, rawText.slice(lastIndex));
+    }
+  }
+
+  function appendCodeBlock(container, lang, codeContent) {
+    var card = createEl("div", "code-block-card");
+    var header = createEl("div", "code-block-header");
+    header.appendChild(createEl("span", "code-lang-tag", lang));
+
+    var btns = createEl("div", "code-block-btns");
+    var lowerLang = lang.toLowerCase();
+    var trimmed = codeContent.trim();
+    var isPreviewable = (lowerLang === "html" || lowerLang === "xml" || lowerLang === "svg" ||
+      trimmed.indexOf("<!DOCTYPE") === 0 || trimmed.indexOf("<html") === 0);
+
+    if (isPreviewable) {
+      var canvasBtn = createEl("button", "btn-code-canvas", "Canvas 미리보기");
+      canvasBtn.type = "button";
+      canvasBtn.addEventListener("click", function() {
+        openCodeInCanvas(codeContent);
+      });
+      btns.appendChild(canvasBtn);
+    }
+
+    var copyBtn = createEl("button", "btn-code-copy", "복사");
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", function() {
+      copyToClipboard(codeContent);
+      copyBtn.textContent = "복사됨!";
+      setTimeout(function() { copyBtn.textContent = "복사"; }, 1400);
+    });
+    btns.appendChild(copyBtn);
+    header.appendChild(btns);
+
+    var pre = createEl("pre", "code-block-pre");
+    pre.appendChild(createEl("code", "", codeContent));
+
+    card.appendChild(header);
+    card.appendChild(pre);
+    container.appendChild(card);
+  }
+
+  function appendTextBlocks(container, textSegment) {
+    var lines = textSegment.split("\n");
+    var htmlBuffer = [];
+    var inUl = false;
+    var inOl = false;
+
+    function closeLists() {
+      if (inUl) { htmlBuffer.push("</ul>"); inUl = false; }
+      if (inOl) { htmlBuffer.push("</ol>"); inOl = false; }
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var trim = line.trim();
+
+      if (!trim) {
+        closeLists();
+        continue;
+      }
+
+      if (trim.indexOf("### ") === 0) {
+        closeLists();
+        htmlBuffer.push("<h3>" + formatInlineMarkdown(escapeHtml(trim.slice(4))) + "</h3>");
+      } else if (trim.indexOf("## ") === 0) {
+        closeLists();
+        htmlBuffer.push("<h2>" + formatInlineMarkdown(escapeHtml(trim.slice(3))) + "</h2>");
+      } else if (trim.indexOf("# ") === 0) {
+        closeLists();
+        htmlBuffer.push("<h1>" + formatInlineMarkdown(escapeHtml(trim.slice(2))) + "</h1>");
+      } else if (trim.indexOf("> ") === 0) {
+        closeLists();
+        htmlBuffer.push("<blockquote>" + formatInlineMarkdown(escapeHtml(trim.slice(2))) + "</blockquote>");
+      } else if (/^[-*]\s+/.test(trim)) {
+        if (inOl) { htmlBuffer.push("</ol>"); inOl = false; }
+        if (!inUl) { htmlBuffer.push("<ul>"); inUl = true; }
+        htmlBuffer.push("<li>" + formatInlineMarkdown(escapeHtml(trim.replace(/^[-*]\s+/, ""))) + "</li>");
+      } else if (/^\d+\.\s+/.test(trim)) {
+        if (inUl) { htmlBuffer.push("</ul>"); inUl = false; }
+        if (!inOl) { htmlBuffer.push("<ol>"); inOl = true; }
+        htmlBuffer.push("<li>" + formatInlineMarkdown(escapeHtml(trim.replace(/^\d+\.\s+/, ""))) + "</li>");
+      } else {
+        closeLists();
+        htmlBuffer.push("<p>" + formatInlineMarkdown(escapeHtml(line)) + "</p>");
+      }
+    }
+    closeLists();
+
+    if (htmlBuffer.length > 0) {
+      var wrapper = createEl("div");
+      wrapper.innerHTML = htmlBuffer.join("");
+      container.appendChild(wrapper);
+    }
+  }
+
+  // =========================================================================
+  // 7. CHAT VIEWPORT RENDERING
+  // =========================================================================
+  function renderChatViewport(isStreamingNow) {
+    var session = getCurrentSession();
+    var hero = el("welcomeHero");
+    var feed = el("chatMessagesContainer");
+
+    if (!session || session.messages.length === 0) {
+      hero.classList.remove("hidden");
+      feed.classList.add("hidden");
+      feed.innerHTML = "";
+      return;
+    }
+
+    hero.classList.add("hidden");
+    feed.classList.remove("hidden");
+    feed.innerHTML = "";
+
+    session.messages.forEach(function(msg, idx) {
+      var isLastStreaming = Boolean(isStreamingNow) && (idx === session.messages.length - 1) && (msg.role === "assistant");
+      feed.appendChild(buildMessageNode(msg, isLastStreaming));
+    });
+
+    scrollChatToBottom();
+  }
+
+  function buildMessageNode(msg, isStreamingTarget) {
+    if (msg.role === "user") {
+      var userWrap = createEl("div", "msg-user-wrap");
+      if (msg.images && msg.images.length > 0) {
+        var imgRow = createEl("div", "msg-user-images");
+        msg.images.forEach(function(im) {
+          var img = createEl("img");
+          img.src = im.dataUrl;
+          img.alt = "첨부 이미지";
+          imgRow.appendChild(img);
+        });
+        userWrap.appendChild(imgRow);
+      }
+      userWrap.appendChild(createEl("div", "msg-user-bubble", msg.displayContent || msg.content));
+      return userWrap;
+    }
+
+    var provId = PROVIDERS[msg.provider] ? msg.provider : "gemini";
+    var aiWrap = createEl("div", "msg-ai-wrap");
+
+    var avatar = createEl("div", "msg-ai-avatar");
+    avatar.appendChild(createEl("span", "brand-logo sm " + PROVIDERS[provId].logoClass));
+    aiWrap.appendChild(avatar);
+
+    var mainCol = createEl("div", "msg-ai-main");
+    var headerRow = createEl("div", "msg-ai-header");
+
+    var metaDiv = createEl("div", "msg-ai-meta");
+    metaDiv.appendChild(createEl("span", "msg-ai-name", msg.modelName || PROVIDERS[provId].shortName));
+    metaDiv.appendChild(createEl("span", "msg-ai-model-id", msg.modelId || ""));
+    headerRow.appendChild(metaDiv);
+
+    if (!isStreamingTarget && msg.content) {
+      var copyBtn = createEl("button", "btn-msg-action", msg.isError ? "오류 복사" : "답변 복사");
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", function() {
+        copyToClipboard(msg.rawError || msg.content);
+        showToast("클립보드에 복사되었습니다.");
+      });
+      headerRow.appendChild(copyBtn);
+    }
+    mainCol.appendChild(headerRow);
+
+    var bodyContainer = createEl("div", "ai-prose" + (isStreamingTarget ? " streaming-cursor" : "") + (msg.isError ? " error-card" : ""));
+    if (isStreamingTarget) {
+      bodyContainer.id = "activeStreamingBody";
+    }
+
+    if (msg.content) {
+      renderRichMarkdownToElement(bodyContainer, msg.content);
+    } else if (isStreamingTarget) {
+      var waitSpan = createEl("span", "", "응답을 생성하고 있습니다...");
+      waitSpan.style.cssText = "font-size:12.5px;color:#94a3b8;";
+      bodyContainer.appendChild(waitSpan);
+    }
+
+    if (msg.isError) {
+      var errActions = createEl("div", "error-actions");
+      var btnCheckKey = createEl("button", "btn-outline", "API 키 확인하기");
+      btnCheckKey.type = "button";
+      btnCheckKey.addEventListener("click", function() { openKeyModal(provId); });
+
+      var fallbackModel = PROVIDERS[provId].defaultModel;
+      var btnRetry = createEl("button", "btn-primary", "기본 추천 모델(" + fallbackModel + ")로 재시도");
+      btnRetry.type = "button";
+      btnRetry.addEventListener("click", function() { retryWithModel(provId, fallbackModel); });
+
+      errActions.appendChild(btnCheckKey);
+      errActions.appendChild(btnRetry);
+      bodyContainer.appendChild(errActions);
+    }
+
+    mainCol.appendChild(bodyContainer);
+    aiWrap.appendChild(mainCol);
+    return aiWrap;
+  }
+
+  function updateStreamingNode(msg) {
+    var target = el("activeStreamingBody");
+    if (!target) return;
+    renderRichMarkdownToElement(target, msg.content);
+    scrollChatToBottom();
+  }
+
+  function scrollChatToBottom() {
+    var area = el("chatScrollArea");
+    if (area) area.scrollTop = area.scrollHeight;
+  }
+
+  // =========================================================================
+  // 8. ATTACHMENTS HANDLING
+  // =========================================================================
+  function processFile(file) {
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") === 0) {
+      var reader = new FileReader();
+      reader.onload = function() {
+        var dataUrl = String(reader.result || "");
+        var commaIdx = dataUrl.indexOf(",");
+        var base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : "";
+        state.attachments.push({
+          name: file.name || "image.png",
+          mimeType: file.type,
+          isImage: true,
+          dataUrl: dataUrl,
+          base64: base64
+        });
+        renderAttachments();
+      };
+      reader.readAsDataURL(file);
+    } else {
+      var textReader = new FileReader();
+      textReader.onload = function() {
+        state.attachments.push({
+          name: file.name || "file.txt",
+          mimeType: "text/plain",
+          isImage: false,
+          textContent: String(textReader.result || "").slice(0, 60000)
+        });
+        renderAttachments();
+      };
+      textReader.readAsText(file);
+    }
+  }
+
+  function renderAttachments() {
+    var strip = el("attachmentsPreviewStrip");
+    strip.innerHTML = "";
+    if (state.attachments.length === 0) {
+      strip.classList.remove("has-items");
+      return;
+    }
+    strip.classList.add("has-items");
+
+    state.attachments.forEach(function(att, idx) {
+      if (att.isImage) {
+        var box = createEl("div", "att-image-thumb");
+        var img = createEl("img");
+        img.src = att.dataUrl;
+        img.alt = att.name;
+        var rmBtn = createEl("button", "att-remove-btn", "✕");
+        rmBtn.type = "button";
+        rmBtn.addEventListener("click", function() {
+          state.attachments.splice(idx, 1);
+          renderAttachments();
+        });
+        box.appendChild(img);
+        box.appendChild(rmBtn);
+        strip.appendChild(box);
+      } else {
+        var pill = createEl("div", "att-file-pill");
+        pill.appendChild(createEl("span", "", "📄 " + att.name));
+        var rm = createEl("button", "", "✕");
+        rm.type = "button";
+        rm.style.cssText = "color:#e11d48;font-weight:800;";
+        rm.addEventListener("click", function() {
+          state.attachments.splice(idx, 1);
+          renderAttachments();
+        });
+        pill.appendChild(rm);
+        strip.appendChild(pill);
+      }
+    });
+  }
+
+  // =========================================================================
+  // 9. STANDARD ROCK-SOLID STREAMING API CALLS (GEMINI, CLAUDE, OPENAI)
+  // =========================================================================
+  function setStreamingUI(streaming) {
+    state.isStreaming = streaming;
+    var btn = el("primaryActionBtn");
+    if (streaming) {
+      btn.classList.add("streaming");
+      btn.textContent = "■";
+      btn.title = "생성 중지";
+    } else {
+      btn.classList.remove("streaming");
+      btn.textContent = "↑";
+      btn.title = "전송";
+    }
+  }
+
+  async function sendPrompt(retryText) {
+    var textarea = el("promptTextarea");
+    var isRetry = typeof retryText === "string";
+    var rawText = isRetry ? retryText : textarea.value.trim();
+
+    if (!rawText && state.attachments.length === 0) return;
+
+    var provider = state.provider;
+    var apiKey = (state.keys[provider] || "").trim();
+    if (!apiKey) {
+      showToast("⚠️ 먼저 " + PROVIDERS[provider].shortName + " API 키를 등록해 주세요.");
+      openKeyModal(provider);
+      return;
+    }
+
+    var session = getCurrentSession();
+    var modelObj = getActiveModelObj();
+
+    if (!isRetry) {
+      var combinedText = rawText;
+      var textFiles = state.attachments.filter(function(a) { return !a.isImage; });
+      if (textFiles.length > 0) {
+        textFiles.forEach(function(f) {
+          combinedText += "\n\n--- [첨부 파일: " + f.name + "] ---\n```\n" + f.textContent + "\n```";
+        });
+      }
+
+      var imageList = state.attachments
+        .filter(function(a) { return a.isImage; })
+        .map(function(img) { return { dataUrl: img.dataUrl, base64: img.base64, mimeType: img.mimeType }; });
+
+      if (session.messages.length === 0) {
+        var titleBase = rawText || "이미지 분석 요청";
+        session.title = titleBase.slice(0, 28) + (titleBase.length > 28 ? "..." : "");
+      }
+
+      session.messages.push({
+        role: "user",
+        content: combinedText || "첨부된 이미지를 분석해 주세요.",
+        displayContent: rawText || "(이미지 첨부)",
+        images: imageList
+      });
+      session.updatedAt = Date.now();
+
+      textarea.value = "";
+      textarea.style.height = "auto";
+      state.attachments = [];
+      renderAttachments();
+      renderSessionList();
+    }
+
+    var assistantMsg = {
+      role: "assistant",
+      content: "",
+      provider: provider,
+      modelName: modelObj.name,
+      modelId: modelObj.id,
+      isError: false,
+      rawError: ""
+    };
+    session.messages.push(assistantMsg);
+    renderChatViewport(true);
+
+    state.abortController = new AbortController();
+    setStreamingUI(true);
+
+    try {
+      var history = session.messages.slice(0, -1).filter(function(m) { return !m.isError; });
+
+      if (provider === "gemini") {
+        await callGeminiStandardStream({
+          apiKey: apiKey,
+          model: modelObj.id,
+          messages: history,
+          systemPrompt: state.systemPrompt,
+          temperature: state.temperature,
+          signal: state.abortController.signal,
+          onChunk: function(delta) {
+            if (delta) assistantMsg.content += delta;
+            updateStreamingNode(assistantMsg);
+          }
+        });
+      } else if (provider === "claude") {
+        await callClaudeStandardStream({
+          apiKey: apiKey,
+          model: modelObj.id,
+          messages: history,
+          systemPrompt: state.systemPrompt,
+          temperature: state.temperature,
+          signal: state.abortController.signal,
+          onChunk: function(delta) {
+            if (delta) assistantMsg.content += delta;
+            updateStreamingNode(assistantMsg);
+          }
+        });
+      } else if (provider === "openai") {
+        await callOpenAIStandardStream({
+          apiKey: apiKey,
+          model: modelObj.id,
+          messages: history,
+          systemPrompt: state.systemPrompt,
+          temperature: state.temperature,
+          signal: state.abortController.signal,
+          onChunk: function(delta) {
+            if (delta) assistantMsg.content += delta;
+            updateStreamingNode(assistantMsg);
+          }
+        });
+      }
+
+      if (!assistantMsg.content) {
+        assistantMsg.content = "(응답이 비어 있습니다. 다시 시도해 주세요.)";
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        assistantMsg.content += "\n\n*(생성이 중지되었습니다.)*";
+      } else {
+        assistantMsg.isError = true;
+        assistantMsg.rawError = (err && err.message) ? err.message : String(err);
+        assistantMsg.content = buildDiagnosticError(provider, assistantMsg.rawError, err && err.status);
+      }
+    } finally {
+      setStreamingUI(false);
+      state.abortController = null;
+      saveSessions();
+      renderChatViewport(false);
+    }
+  }
+
+  function retryWithModel(provId, targetModel) {
+    if (state.isStreaming) return;
+    var session = getCurrentSession();
+    if (!session) return;
+
+    var lastUserText = "";
+    for (var i = session.messages.length - 1; i >= 0; i--) {
+      if (session.messages[i].role === "user") {
+        lastUserText = session.messages[i].content;
+        break;
+      }
+    }
+    if (!lastUserText) return;
+
+    if (session.messages.length > 0 && session.messages[session.messages.length - 1].isError) {
+      session.messages.pop();
+    }
+
+    selectModel(provId, targetModel);
+    sendPrompt(lastUserText);
+  }
+
+  // Standard Gemini REST SSE Call (with non-SSE JSON fallback)
+  async function callGeminiStandardStream(opts) {
+    var cleanModel = String(opts.model || "gemini-3.5-flash-lite").replace(/^models\//, "");
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(cleanModel) + ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(opts.apiKey);
+
+    var contents = [];
+    opts.messages.forEach(function(m) {
+      var role = m.role === "assistant" ? "model" : "user";
+      var parts = [];
+      if (m.images && m.images.length > 0) {
+        m.images.forEach(function(img) {
+          parts.push({ inline_data: { mime_type: img.mimeType, data: img.base64 } });
+        });
+      }
+      parts.push({ text: m.content || " " });
+
+      if (contents.length > 0 && contents[contents.length - 1].role === role) {
+        Array.prototype.push.apply(contents[contents.length - 1].parts, parts);
+      } else {
+        contents.push({ role: role, parts: parts });
+      }
+    });
+
+    var body = {
+      contents: contents,
+      generationConfig: {
+        temperature: opts.temperature
+      }
+    };
+    if (opts.systemPrompt && opts.systemPrompt.trim()) {
+      body.systemInstruction = { parts: [{ text: opts.systemPrompt.trim() }] };
+    }
+
+    var res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: opts.signal
+    });
+
+    if (!res.ok) {
+      var errObj = await res.json().catch(function() { return {}; });
+      var e = new Error((errObj && errObj.error && errObj.error.message) || ("HTTP " + res.status));
+      e.status = res.status;
+      throw e;
+    }
+
+    var contentType = res.headers.get("content-type") || "";
+    if (contentType.indexOf("application/json") !== -1) {
+      var fullData = await res.json();
+      var arr = Array.isArray(fullData) ? fullData : [fullData];
+      arr.forEach(function(item) {
+        var c = item.candidates && item.candidates[0];
+        var pList = (c && c.content && c.content.parts) || [];
+        pList.forEach(function(p) {
+          if (p.text) opts.onChunk(p.text);
+        });
+      });
+      return;
+    }
+
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var buffer = "";
+
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      var lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line.indexOf("data:") !== 0) continue;
+        var jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === "[DONE]") continue;
+        try {
+          var parsed = JSON.parse(jsonStr);
+          var cand = parsed.candidates && parsed.candidates[0];
+          var parts = (cand && cand.content && cand.content.parts) || [];
+          var textDelta = "";
+          for (var j = 0; j < parts.length; j++) {
+            if (parts[j].text) textDelta += parts[j].text;
+          }
+          if (textDelta) opts.onChunk(textDelta);
+        } catch (e) {}
+      }
+    }
+  }
+
+  // Standard Anthropic Claude Messages SSE Call
+  async function callClaudeStandardStream(opts) {
+    var formatted = opts.messages.map(function(m) {
+      if (m.images && m.images.length > 0) {
+        var arr = m.images.map(function(img) {
+          return { type: "image", source: { type: "base64", media_type: img.mimeType, data: img.base64 } };
+        });
+        arr.push({ type: "text", text: m.content });
+        return { role: m.role === "assistant" ? "assistant" : "user", content: arr };
+      }
+      return { role: m.role === "assistant" ? "assistant" : "user", content: m.content };
+    });
+
+    var body = {
+      model: opts.model,
+      max_tokens: 4096,
+      stream: true,
+      temperature: opts.temperature,
+      messages: formatted
+    };
+    if (opts.systemPrompt && opts.systemPrompt.trim()) {
+      body.system = opts.systemPrompt.trim();
+    }
+
+    var res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": opts.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify(body),
+      signal: opts.signal
+    });
+
+    if (!res.ok) {
+      var errObj = await res.json().catch(function() { return {}; });
+      var e = new Error((errObj && errObj.error && errObj.error.message) || ("HTTP " + res.status));
+      e.status = res.status;
+      throw e;
+    }
+
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var buffer = "";
+
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      var lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line.indexOf("data:") !== 0) continue;
+        var jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === "[DONE]") continue;
+        try {
+          var parsed = JSON.parse(jsonStr);
+          if (parsed.type === "content_block_delta" && parsed.delta && parsed.delta.type === "text_delta") {
+            opts.onChunk(parsed.delta.text || "");
+          }
+        } catch (e) {}
+      }
+    }
+  }
+
+  // Standard OpenAI Chat Completions SSE Call
+  async function callOpenAIStandardStream(opts) {
+    var formatted = [];
+    if (opts.systemPrompt && opts.systemPrompt.trim()) {
+      formatted.push({ role: "system", content: opts.systemPrompt.trim() });
+    }
+    opts.messages.forEach(function(m) {
+      if (m.images && m.images.length > 0) {
+        var parts = [{ type: "text", text: m.content }];
+        m.images.forEach(function(img) {
+          parts.push({ type: "image_url", image_url: { url: img.dataUrl } });
+        });
+        formatted.push({ role: m.role === "assistant" ? "assistant" : "user", content: parts });
+      } else {
+        formatted.push({ role: m.role === "assistant" ? "assistant" : "user", content: m.content });
+      }
+    });
+
+    var body = { model: opts.model, messages: formatted, stream: true };
+    if (!/^o[134]/.test(opts.model)) {
+      body.temperature = opts.temperature;
+    }
+
+    var res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + opts.apiKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body),
+      signal: opts.signal
+    });
+
+    if (!res.ok) {
+      var errObj = await res.json().catch(function() { return {}; });
+      var e = new Error((errObj && errObj.error && errObj.error.message) || ("HTTP " + res.status));
+      e.status = res.status;
+      throw e;
+    }
+
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var buffer = "";
+
+    while (true) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      var lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line.indexOf("data:") !== 0) continue;
+        var jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === "[DONE]") continue;
+        try {
+          var parsed = JSON.parse(jsonStr);
+          var delta = parsed.choices && parsed.choices[0] && parsed.choices[0].delta && parsed.choices[0].delta.content;
+          if (delta) opts.onChunk(delta);
+        } catch (e) {}
+      }
+    }
+  }
+
+  function buildDiagnosticError(provider, raw, status) {
+    var statusLabel = status ? ("HTTP " + status + " ") : "";
+    var hint = "API 요청 중 오류가 발생했습니다. 아래 상세 메시지를 확인해 주세요.";
+
+    if (status === 401 || status === 403 || raw.indexOf("API_KEY_INVALID") !== -1 || raw.indexOf("Incorrect API key") !== -1) {
+      hint = "🔑 API 키 인증 실패: 키가 올바르지 않거나 권한이 없습니다. [API 키 & 사용 가능 모델 확인]에서 키를 다시 확인해 주세요.";
+    } else if (status === 429 || raw.indexOf("429") !== -1 || raw.indexOf("quota") !== -1 || raw.indexOf("rate limit") !== -1) {
+      hint = "⚠️ API 할당량/속도 제한(429): 무료 티어 분당 요청 한도(RPM) 또는 모델 한도에 걸렸습니다. 기본 추천 모델(gemini-3.5-flash-lite)로 재시도하거나 30초 후 다시 요청해 주세요.";
+    } else if (status === 404 || raw.indexOf("not found") !== -1 || raw.indexOf("not supported") !== -1) {
+      hint = "🤖 모델 ID 미지원(404): 선택한 모델이 현재 API 키에서 지원되지 않습니다. 기본 추천 모델(gemini-3.5-flash-lite)로 재시도하거나 상단 드롭다운의 [내 API 키의 사용 가능 모델 목록 실시간 조회]를 실행하세요.";
+    }
+
+    return "### ⚠️ " + PROVIDERS[provider].name + " " + statusLabel + "오류\n\n" + hint + "\n\n```text\n" + raw + "\n```";
+  }
+
+  // =========================================================================
+  // 10. LIVE CANVAS PREVIEWER
+  // =========================================================================
+  function openCodeInCanvas(code) {
+    state.canvasCode = code;
+    toggleCanvasDrawer(true);
+    renderCanvas();
+  }
+
+  function toggleCanvasDrawer(forceOpen) {
+    var drawer = el("canvasDrawer");
+    var willOpen = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+    if (willOpen) {
+      drawer.classList.add("open");
+      renderCanvas();
+    } else {
+      drawer.classList.remove("open");
+    }
+  }
+
+  function renderCanvas() {
+    el("canvasIframe").srcdoc = state.canvasCode;
+    el("canvasCodeView").textContent = state.canvasCode;
+  }
+
+  function switchCanvasView(mode) {
+    var iframe = el("canvasIframe");
+    var codePre = el("canvasCodeView");
+    var btnPreview = el("canvasTabPreview");
+    var btnCode = el("canvasTabCode");
+
+    if (mode === "preview") {
+      iframe.style.display = "block";
+      codePre.style.display = "none";
+      btnPreview.className = "btn-dark-sm";
+      btnCode.className = "btn-outline";
+    } else {
+      iframe.style.display = "none";
+      codePre.style.display = "block";
+      btnCode.className = "btn-dark-sm";
+      btnPreview.className = "btn-outline";
+    }
+  }
+
+  // =========================================================================
+  // 11. MODALS (KEY GUIDE & SETTINGS)
+  // =========================================================================
+  function openKeyModal(targetProv) {
+    el("keyGuideModal").classList.add("open");
+    switchModalTab(targetProv || state.provider);
+  }
+
+  function closeKeyModal() {
+    el("keyGuideModal").classList.remove("open");
+  }
+
+  function switchModalTab(provId) {
+    state.modalTab = provId;
+    var prov = PROVIDERS[provId];
+
+    ["gemini", "claude", "openai"].forEach(function(id) {
+      var tab = el("modal-tab-" + id);
+      if (id === provId) tab.classList.add("active");
+      else tab.classList.remove("active");
+    });
+
+    var body = el("modalGuideBody");
+    body.innerHTML = "";
+
+    var topRow = createEl("div", "guide-top-row");
+    topRow.appendChild(createEl("span", "badge-pill " + prov.guide.pillClass, prov.guide.pillText));
+
+    var linkA = createEl("a", "btn-console-link", prov.guide.consoleLabel);
+    linkA.href = prov.guide.consoleUrl;
+    linkA.target = "_blank";
+    linkA.rel = "noopener noreferrer";
+    topRow.appendChild(linkA);
+    body.appendChild(topRow);
+
+    var stepsBox = createEl("div", "guide-steps-box");
+    prov.guide.steps.forEach(function(stepText, i) {
+      var row = createEl("div", "guide-step-row");
+      row.appendChild(createEl("span", "step-num", String(i + 1)));
+      row.appendChild(createEl("span", "", stepText));
+      stepsBox.appendChild(row);
+    });
+    body.appendChild(stepsBox);
+
+    body.appendChild(createEl("div", "guide-tip-box", prov.guide.tip));
+
+    el("modalInputLabel").textContent = prov.name + " API 키 입력";
+    var field = el("modalApiKeyField");
+    field.value = state.keys[provId] || "";
+    field.placeholder = prov.keyPlaceholder;
+    field.type = "password";
+    el("modalTestStatus").textContent = "";
+  }
+
+  async function testAndLoadModelsFromModal() {
+    var provId = state.modalTab;
+    var key = el("modalApiKeyField").value.trim();
+    var statusEl = el("modalTestStatus");
+    var btn = el("btnTestApiKey");
+
+    if (!key) {
+      statusEl.style.color = "#e11d48";
+      statusEl.textContent = "키를 먼저 입력하세요.";
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.style.color = "#2563eb";
+    statusEl.textContent = "연결 테스트 & 모델 조회 중...";
+
+    try {
+      var models = await fetchAvailableModelsForProvider(provId, key);
+      state.keys[provId] = key;
+      writeStorage("omnikey_std_keys", state.keys);
+      refreshAllUI();
+
+      statusEl.style.color = "#059669";
+      statusEl.textContent = "✅ 연결 성공! (" + models.length + "개 모델 확인)";
+      showToast("✅ " + PROVIDERS[provId].shortName + " 사용 가능 모델 " + models.length + "개를 불러왔습니다!");
+    } catch (e) {
+      statusEl.style.color = "#e11d48";
+      statusEl.textContent = "❌ " + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function openSettingsModal() {
+    el("settingsModal").classList.add("open");
+    el("settingsSystemPrompt").value = state.systemPrompt;
+    el("settingsTempRange").value = String(state.temperature);
+    el("settingsTempDisplay").textContent = state.temperature.toFixed(1);
+  }
+
+  function closeSettingsModal() {
+    el("settingsModal").classList.remove("open");
+  }
+
+  // =========================================================================
+  // 12. UTILITIES & EVENT BINDINGS
+  // =========================================================================
+  function toggleSidebar(open) {
+    var sb = el("leftSidebar");
+    var bd = el("sidebarBackdrop");
+    if (open) {
+      sb.classList.add("open");
+      bd.classList.add("open");
+    } else {
+      sb.classList.remove("open");
+      bd.classList.remove("open");
+    }
+  }
+
+  function copyToClipboard(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function showToast(msg) {
+    var stack = el("toastStack");
+    var item = createEl("div", "toast-item", msg);
+    stack.appendChild(item);
+    setTimeout(function() {
+      item.style.opacity = "0";
+      item.style.transition = "opacity 0.25s";
+      setTimeout(function() {
+        if (item.parentNode) item.parentNode.removeChild(item);
+      }, 250);
+    }, 2400);
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (!Array.isArray(state.sessions) || state.sessions.length === 0) {
+      state.sessions = [];
+      createNewSession(false);
+    } else {
+      state.currentSessionId = state.sessions[0].id;
+    }
+
+    // Sidebar Controls
+    el("btnNewChat").addEventListener("click", function() { createNewSession(true); });
+    el("btnOpenSidebar").addEventListener("click", function() { toggleSidebar(true); });
+    el("btnCloseSidebar").addEventListener("click", function() { toggleSidebar(false); });
+    el("sidebarBackdrop").addEventListener("click", function() { toggleSidebar(false); });
+    el("chatSearchInput").addEventListener("input", renderSessionList);
+    el("btnFooterSettings").addEventListener("click", openSettingsModal);
+    el("btnOpenKeysFromSidebar").addEventListener("click", function() { openKeyModal(); });
+
+    // Model Dropdown
+    el("modelPickerButton").addEventListener("click", function(e) {
+      e.stopPropagation();
+      toggleModelDropdown();
+    });
+    document.querySelectorAll(".dd-tab-btn").forEach(function(tab) {
+      tab.addEventListener("click", function() {
+        state.dropdownProvider = tab.getAttribute("data-prov");
+        renderModelDropdown();
+      });
+    });
+
+    el("btnFetchLiveModels").addEventListener("click", async function() {
+      var dp = state.dropdownProvider;
+      var btn = el("btnFetchLiveModels");
+      btn.disabled = true;
+      btn.textContent = "⏳ 내 키의 모델 목록 조회 중...";
+      try {
+        var list = await fetchAvailableModelsForProvider(dp);
+        renderModelDropdown();
+        showToast("✅ " + PROVIDERS[dp].shortName + " 사용 가능 모델 " + list.length + "개 업데이트 완료!");
+      } catch (e) {
+        showToast("❌ " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 내 API 키의 사용 가능 모델 목록 실시간 조회";
+      }
+    });
+
+    el("btnApplyCustomModel").addEventListener("click", applyCustomModel);
+    el("ddCustomModelInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") applyCustomModel();
+    });
+
+    document.addEventListener("click", function(e) {
+      var wrap = el("modelDropdownWrapper");
+      if (wrap && !wrap.contains(e.target)) {
+        toggleModelDropdown(false);
+      }
+    });
+
+    // Header & Hero Controls
+    el("headerKeyBtn").addEventListener("click", function() { openKeyModal(); });
+    el("btnBannerOpenKey").addEventListener("click", function() { openKeyModal(); });
+    el("btnToggleCanvasHeader").addEventListener("click", function() { toggleCanvasDrawer(); });
+
+    document.querySelectorAll(".brand-card").forEach(function(card) {
+      card.addEventListener("click", function() {
+        var p = card.getAttribute("data-card-prov");
+        state.provider = p;
+        writeStorage("omnikey_std_provider", p);
+        updateHeaderAndComposer();
+        openKeyModal(p);
+      });
+    });
+
+    document.querySelectorAll(".starter-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var ta = el("promptTextarea");
+        ta.value = btn.getAttribute("data-starter") || "";
+        ta.style.height = "auto";
+        ta.style.height = Math.min(ta.scrollHeight, 170) + "px";
+        ta.focus();
+      });
+    });
+
+    // Composer Controls
+    var textarea = el("promptTextarea");
+    textarea.addEventListener("input", function() {
+      textarea.style.height = "auto";
+      textarea.style.height = Math.min(textarea.scrollHeight, 170) + "px";
+    });
+    textarea.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (!state.isStreaming) sendPrompt();
+      }
+    });
+    textarea.addEventListener("paste", function(e) {
+      var items = (e.clipboardData && e.clipboardData.items) || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file") {
+          processFile(items[i].getAsFile());
+        }
+      }
+    });
+
+    el("btnAttachFile").addEventListener("click", function() {
+      el("fileAttachmentInput").click();
+    });
+    el("fileAttachmentInput").addEventListener("change", function(e) {
+      var files = e.target.files || [];
+      for (var i = 0; i < files.length; i++) {
+        processFile(files[i]);
+      }
+      e.target.value = "";
+    });
+
+    el("btnComposerSettings").addEventListener("click", openSettingsModal);
+
+    el("primaryActionBtn").addEventListener("click", function() {
+      if (state.isStreaming) {
+        if (state.abortController) state.abortController.abort();
+      } else {
+        sendPrompt();
+      }
+    });
+
+    // Canvas Controls
+    el("canvasTabPreview").addEventListener("click", function() { switchCanvasView("preview"); });
+    el("canvasTabCode").addEventListener("click", function() { switchCanvasView("code"); });
+    el("btnCopyCanvas").addEventListener("click", function() {
+      copyToClipboard(state.canvasCode);
+      showToast("Canvas 소스 코드가 복사되었습니다.");
+    });
+    el("btnCloseCanvas").addEventListener("click", function() { toggleCanvasDrawer(false); });
+
+    // Key Modal Controls
+    el("btnCloseKeyModal").addEventListener("click", closeKeyModal);
+    document.querySelectorAll(".modal-tab").forEach(function(tab) {
+      tab.addEventListener("click", function() {
+        switchModalTab(tab.getAttribute("data-modal-prov"));
+      });
+    });
+    el("btnToggleKeyEye").addEventListener("click", function() {
+      var f = el("modalApiKeyField");
+      f.type = f.type === "password" ? "text" : "password";
+    });
+    el("btnDeleteApiKey").addEventListener("click", function() {
+      var p = state.modalTab;
+      el("modalApiKeyField").value = "";
+      state.keys[p] = "";
+      writeStorage("omnikey_std_keys", state.keys);
+      el("modalTestStatus").style.color = "#64748b";
+      el("modalTestStatus").textContent = "삭제됨";
+      refreshAllUI();
+      showToast(PROVIDERS[p].shortName + " API 키가 삭제되었습니다.");
+    });
+    el("btnTestApiKey").addEventListener("click", testAndLoadModelsFromModal);
+    el("btnSaveApiKey").addEventListener("click", function() {
+      var p = state.modalTab;
+      var val = el("modalApiKeyField").value.trim();
+      state.keys[p] = val;
+      state.provider = p;
+      writeStorage("omnikey_std_keys", state.keys);
+      writeStorage("omnikey_std_provider", p);
+      closeKeyModal();
+      refreshAllUI();
+      showToast(val ? ("✅ " + PROVIDERS[p].shortName + " API 키가 저장되었습니다!") : (PROVIDERS[p].shortName + " 키가 삭제되었습니다."));
+    });
+
+    // Settings Modal Controls
+    el("btnCloseSettingsModal").addEventListener("click", closeSettingsModal);
+    el("btnCancelSettings").addEventListener("click", closeSettingsModal);
+    document.querySelectorAll("#rolePresetRow button").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        el("settingsSystemPrompt").value = btn.getAttribute("data-preset") || "";
+      });
+    });
+    el("settingsTempRange").addEventListener("input", function() {
+      el("settingsTempDisplay").textContent = parseFloat(this.value).toFixed(1);
+    });
+    el("btnSaveSettings").addEventListener("click", function() {
+      state.systemPrompt = el("settingsSystemPrompt").value;
+      state.temperature = parseFloat(el("settingsTempRange").value);
+      writeStorage("omnikey_std_sysprompt", state.systemPrompt);
+      writeStorage("omnikey_std_temp", String(state.temperature));
+      closeSettingsModal();
+      refreshAllUI();
+      showToast("시스템 설정이 저장되었습니다.");
+    });
+
+    // Global Shortcut Ctrl+K
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        createNewSession(true);
+      }
+    });
+
+    refreshAllUI();
+  });
+})();
+</script>
+</body>
+</html>
